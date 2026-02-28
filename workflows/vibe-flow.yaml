@@ -1,0 +1,57 @@
+version: 1
+name: vibe-flow
+steps:
+  - id: intake
+    role: human
+    output:
+      - prd
+  - id: product
+    role: product_agent
+    input:
+      - prd
+    output:
+      - prd_refined
+  - id: architect
+    role: architect_agent
+    input:
+      - prd_refined
+    output:
+      - architecture
+  - id: spec
+    role: spec_agent
+    input:
+      - prd_refined
+      - architecture
+    output:
+      - specs
+  - id: develop
+    role: developer_agent
+    input:
+      - specs
+      - architecture
+    output:
+      - patches
+      - tests
+  - id: qa
+    role: qa_agent
+    input:
+      - specs
+      - patches
+      - tests
+    output:
+      - qa_report
+  - id: ci
+    role: ci
+    input:
+      - patches
+      - tests
+    output:
+      - build_report
+  - id: review
+    role: human
+    input:
+      - qa_report
+      - build_report
+    output:
+      - merge_decision
+

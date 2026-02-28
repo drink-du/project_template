@@ -1,0 +1,412 @@
+openapi: 3.0.3
+info:
+  title: Travel Companion Mini Program API
+  version: 0.1.0
+servers:
+  - url: http://localhost:3000
+paths:
+  /v1/trips:
+    post:
+      summary: Create trip
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateTripRequest"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Trip"
+  /v1/trips/{tripId}:
+    get:
+      summary: Get trip
+      parameters:
+        - $ref: "#/components/parameters/TripId"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Trip"
+  /v1/trips/{tripId}/invite:
+    post:
+      summary: Create or rotate invite code
+      parameters:
+        - $ref: "#/components/parameters/TripId"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/InviteCodeResponse"
+  /v1/trips/join:
+    post:
+      summary: Join trip by invite code
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/JoinTripRequest"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Membership"
+  /v1/trips/{tripId}/members:
+    get:
+      summary: List members
+      parameters:
+        - $ref: "#/components/parameters/TripId"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Membership"
+  /v1/trips/{tripId}/itinerary:
+    get:
+      summary: List itinerary items
+      parameters:
+        - $ref: "#/components/parameters/TripId"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ItineraryItem"
+    post:
+      summary: Create itinerary item
+      parameters:
+        - $ref: "#/components/parameters/TripId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateItineraryItemRequest"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ItineraryItem"
+  /v1/trips/{tripId}/budget:
+    get:
+      summary: Get budget plan
+      parameters:
+        - $ref: "#/components/parameters/TripId"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BudgetPlan"
+    put:
+      summary: Update budget plan
+      parameters:
+        - $ref: "#/components/parameters/TripId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpsertBudgetPlanRequest"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BudgetPlan"
+  /v1/trips/{tripId}/expenses:
+    get:
+      summary: List expenses
+      parameters:
+        - $ref: "#/components/parameters/TripId"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Expense"
+    post:
+      summary: Create expense
+      parameters:
+        - $ref: "#/components/parameters/TripId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateExpenseRequest"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Expense"
+  /v1/trips/{tripId}/ledger/summary:
+    get:
+      summary: Get AA summary (receivable/payable per member)
+      parameters:
+        - $ref: "#/components/parameters/TripId"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LedgerSummary"
+  /v1/trips/{tripId}/shares:
+    post:
+      summary: Create share token for read-only view
+      parameters:
+        - $ref: "#/components/parameters/TripId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateShareTokenRequest"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ShareToken"
+  /v1/shares/{token}:
+    get:
+      summary: Read-only shared view by token
+      parameters:
+        - $ref: "#/components/parameters/ShareToken"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SharedView"
+components:
+  parameters:
+    TripId:
+      name: tripId
+      in: path
+      required: true
+      schema:
+        type: string
+    ShareToken:
+      name: token
+      in: path
+      required: true
+      schema:
+        type: string
+  schemas:
+    CreateTripRequest:
+      type: object
+      required: [name, destination, startDate, endDate]
+      properties:
+        name: { type: string }
+        destination: { type: string }
+        startDate: { type: string, format: date }
+        endDate: { type: string, format: date }
+        description: { type: string }
+    JoinTripRequest:
+      type: object
+      required: [inviteCode]
+      properties:
+        inviteCode: { type: string }
+    InviteCodeResponse:
+      type: object
+      required: [inviteCode]
+      properties:
+        inviteCode: { type: string }
+    Trip:
+      type: object
+      required: [id, name, destination, startDate, endDate, ownerUserId, inviteCode, createdAt, updatedAt]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        destination: { type: string }
+        startDate: { type: string, format: date }
+        endDate: { type: string, format: date }
+        description: { type: string }
+        ownerUserId: { type: string }
+        inviteCode: { type: string }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+    Membership:
+      type: object
+      required: [id, tripId, userId, role, status, joinedAt, updatedAt]
+      properties:
+        id: { type: string }
+        tripId: { type: string }
+        userId: { type: string }
+        role: { type: string, enum: [owner, member] }
+        status: { type: string, enum: [active, left, removed] }
+        joinedAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+    ItineraryItem:
+      type: object
+      required: [id, tripId, date, title, updatedAt, updatedByUserId]
+      properties:
+        id: { type: string }
+        tripId: { type: string }
+        date: { type: string, format: date }
+        time: { type: string, description: "HH:mm, optional" }
+        title: { type: string }
+        location: { type: string }
+        details: { type: string }
+        assigneeUserId: { type: string }
+        updatedAt: { type: string, format: date-time }
+        updatedByUserId: { type: string }
+    CreateItineraryItemRequest:
+      type: object
+      required: [date, title]
+      properties:
+        date: { type: string, format: date }
+        time: { type: string }
+        title: { type: string }
+        location: { type: string }
+        details: { type: string }
+        assigneeUserId: { type: string }
+    BudgetPlan:
+      type: object
+      required: [id, tripId, totalAmount, currency, categories, updatedAt, updatedByUserId]
+      properties:
+        id: { type: string }
+        tripId: { type: string }
+        totalAmount: { type: number }
+        currency: { type: string, enum: [CNY] }
+        categories:
+          type: array
+          items:
+            $ref: "#/components/schemas/BudgetCategory"
+        updatedAt: { type: string, format: date-time }
+        updatedByUserId: { type: string }
+    BudgetCategory:
+      type: object
+      required: [name, amount]
+      properties:
+        name: { type: string, enum: [transport, lodging, food, tickets, other] }
+        amount: { type: number }
+    UpsertBudgetPlanRequest:
+      type: object
+      required: [totalAmount, categories]
+      properties:
+        totalAmount: { type: number }
+        categories:
+          type: array
+          items:
+            $ref: "#/components/schemas/BudgetCategory"
+    Expense:
+      type: object
+      required: [id, tripId, amount, currency, category, payerUserId, occurredAt, splits, createdAt, createdByUserId]
+      properties:
+        id: { type: string }
+        tripId: { type: string }
+        amount: { type: number }
+        currency: { type: string, enum: [CNY] }
+        category: { type: string, enum: [transport, lodging, food, tickets, other] }
+        payerUserId: { type: string }
+        occurredAt: { type: string, format: date-time }
+        note: { type: string }
+        splits:
+          type: array
+          items:
+            $ref: "#/components/schemas/ExpenseSplit"
+        createdAt: { type: string, format: date-time }
+        createdByUserId: { type: string }
+    ExpenseSplit:
+      type: object
+      required: [userId, shareAmount]
+      properties:
+        userId: { type: string }
+        shareAmount: { type: number }
+    CreateExpenseRequest:
+      type: object
+      required: [amount, category, payerUserId, splitUserIds, occurredAt]
+      properties:
+        amount: { type: number }
+        category: { type: string, enum: [transport, lodging, food, tickets, other] }
+        payerUserId: { type: string }
+        splitUserIds:
+          type: array
+          items: { type: string }
+        occurredAt: { type: string, format: date-time }
+        note: { type: string }
+        attachmentUrls:
+          type: array
+          items: { type: string }
+    LedgerSummary:
+      type: object
+      required: [tripId, items, updatedAt]
+      properties:
+        tripId: { type: string }
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/LedgerSummaryItem"
+        updatedAt: { type: string, format: date-time }
+    LedgerSummaryItem:
+      type: object
+      required: [userId, paid, shouldPay, net]
+      properties:
+        userId: { type: string }
+        paid: { type: number }
+        shouldPay: { type: number }
+        net: { type: number, description: "paid - shouldPay" }
+    CreateShareTokenRequest:
+      type: object
+      required: [scope]
+      properties:
+        scope: { type: string, enum: [itinerary, budget, ledger, all] }
+        expiresAt: { type: string, format: date-time }
+    ShareToken:
+      type: object
+      required: [id, tripId, scope, token, createdAt, createdByUserId]
+      properties:
+        id: { type: string }
+        tripId: { type: string }
+        scope: { type: string, enum: [itinerary, budget, ledger, all] }
+        token: { type: string }
+        expiresAt: { type: string, format: date-time }
+        createdAt: { type: string, format: date-time }
+        createdByUserId: { type: string }
+        revokedAt: { type: string, format: date-time }
+    SharedView:
+      type: object
+      required: [scope, trip]
+      properties:
+        scope: { type: string, enum: [itinerary, budget, ledger, all] }
+        trip:
+          $ref: "#/components/schemas/Trip"
+        itinerary:
+          type: array
+          items:
+            $ref: "#/components/schemas/ItineraryItem"
+        budget:
+          $ref: "#/components/schemas/BudgetPlan"
+        ledger:
+          $ref: "#/components/schemas/LedgerSummary"

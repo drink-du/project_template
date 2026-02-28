@@ -1,0 +1,55 @@
+version: 1
+
+project:
+  name: project-template
+  locale: zh-CN
+
+paths:
+  vision_dir: vision
+  prd_dir: prd
+  architecture_dir: architecture
+  specs_dir: specs
+  prompts_dir: prompts
+  workflows_dir: workflows
+
+code:
+  apps:
+    backend: apps/backend
+    frontend: apps/frontend
+  packages:
+    shared: packages/shared
+  tests_dir: tests
+
+prompts:
+  active_version: v1
+  roles:
+    orchestrator: prompts/v1/orchestrator.prompt.md
+    product: prompts/v1/product.prompt.md
+    architect: prompts/v1/architect.prompt.md
+    spec: prompts/v1/spec.prompt.md
+    developer: prompts/v1/developer.prompt.md
+    qa: prompts/v1/qa.prompt.md
+    refactor: prompts/v1/refactor.prompt.md
+
+workflow:
+  default: workflows/vibe-flow.yaml
+
+spec_rules:
+  require_spec_before_code: true
+  require_spec_id_reference: true
+  max_patch_lines_soft: 500
+
+git:
+  branches:
+    main: main
+    develop: develop
+    feature_prefix: feature/
+  commit_format: "type(SPEC_ID): subject"
+
+ci:
+  required_checks:
+    - lint
+    - test
+    - security_scan
+    - openapi_validate
+  coverage_min: 0.8
